@@ -1,0 +1,457 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Stock market game 1918–1929</title>
+<meta name="claude:search" content="A classroom stock market simulation set in the 1920s. Students read company profiles, buy stock certificates with cash and credit, then watch prices change year by year through the boom and the 1929 crash while the page tracks their profit or loss. The teacher reveals each year live or with unlock codes, and students finish with reflection questions they can copy for submission. Styled like an Art Deco ticker board and newspaper.">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Limelight&family=Libre+Franklin:wght@400;600;700;800&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#ffffff,#0b1416);--ink:light-dark(#15201f,#e6eeed);--mut:light-dark(#53605f,#9fb0ae);--line:light-dark(#d9e1e0,#22353a);--panel:light-dark(#eef4f3,#12232700);--card:light-dark(#ffffff,#122125);--teal:#0f4c5c;--teal2:light-dark(#0f4c5c,#0c3a46);--gold:#e0b23a;--red:light-dark(#c8102e,#ff7b7b);--up:light-dark(#17804f,#6fdca6);--focus:#e0b23a}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 "Libre Franklin",system-ui,sans-serif;overflow-x:clip}
+h1,h2,h3{margin:0;line-height:1.1}
+h1{font:400 clamp(32px,6vw,52px)/1.05 Limelight,Georgia,serif}
+h2{font:400 clamp(24px,3.6vw,34px)/1.1 Limelight,Georgia,serif;margin-bottom:12px}
+h3{font-size:18px;font-weight:800}
+.wrap{max-width:1240px;margin:0 auto;padding:0 clamp(16px,3vw,32px)}
+button,input,textarea{font:inherit;font-size:16px}
+button{min-height:44px;padding:0 18px;border-radius:8px;border:2px solid var(--teal);background:var(--teal);color:#fff;font-weight:700;cursor:pointer}
+button.ghost{background:transparent;color:var(--ink);border-color:var(--line)}
+button:disabled{opacity:.45;cursor:not-allowed}
+:focus-visible{outline:3px solid var(--focus);outline-offset:2px}
+input[type=text],textarea{width:100%;min-height:44px;padding:10px 12px;border:2px solid var(--line);border-radius:8px;background:var(--card);color:var(--ink)}
+textarea{min-height:96px;resize:vertical}
+header{background:var(--teal);color:#fff;padding:22px 0 18px;border-bottom:6px solid var(--gold)}
+header .wrap{display:flex;flex-wrap:wrap;gap:12px 24px;align-items:end;justify-content:space-between}
+header p{margin:6px 0 0;color:#cfe3e6}
+.pill{background:#fff;color:var(--teal);font-weight:800;border-radius:999px;padding:8px 16px;white-space:nowrap}
+/* board */
+.board{background:var(--teal2);color:#fff;padding:18px 0 26px}
+.board .head{display:flex;justify-content:space-between;align-items:baseline;gap:12px;flex-wrap:wrap;margin-bottom:12px}
+.board .yr{font:400 clamp(28px,5vw,44px)/1 Limelight,serif;color:var(--gold)}
+.tiles{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,150px),1fr));gap:10px}
+.tile{background:#0a3540;border:2px solid #1c5f70;border-radius:10px;padding:12px 14px;position:relative}
+.tile.mine{border-color:var(--gold);box-shadow:inset 0 0 0 1px var(--gold)}
+.tile .n{font-weight:700;font-size:15px;color:#d8e8ea}
+.tile .p{font:400 clamp(26px,5vw,34px)/1.1 Limelight,serif;margin-top:4px}
+.tile .c{font-weight:800;font-size:15px}
+.tile .c.up{color:#7ee2b0}.tile .c.dn{color:#ff8f8f}.tile .c.eq{color:#b9cdd0}
+.tile .mk{position:absolute;top:10px;right:10px;background:var(--gold);color:#1b1a12;font-size:12px;font-weight:800;border-radius:4px;padding:1px 7px}
+@media(prefers-reduced-motion:no-preference){.flash{animation:fl 1.2s ease-out}@keyframes fl{0%{background:#e0b23a55}100%{background:#0a3540}}}
+/* sections */
+section{padding:28px 0}
+.band{background:var(--panel)}
+.news{background:var(--card);border:2px solid var(--ink);border-radius:4px;padding:18px 20px;margin-bottom:18px}
+.news .k{font-weight:800;color:var(--red);font-size:14px}
+.news h3{font:400 clamp(24px,4vw,36px)/1.1 Limelight,serif;margin:4px 0 8px;color:var(--red)}
+.news p{margin:6px 0;max-width:70ch}
+.heads{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,280px),1fr));gap:10px}
+.hd{border-top:3px solid var(--ink);padding:8px 0}
+.hd b{display:block}.hd span{color:var(--mut)}
+.hd.mine{border-top-color:var(--gold)}
+.cards{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,330px),1fr));gap:14px}
+.co{background:var(--card);border:2px solid var(--line);border-radius:10px;padding:16px;display:flex;flex-direction:column;gap:10px}
+.co.on{border-color:var(--teal);box-shadow:0 0 0 2px var(--teal) inset}
+.co p{margin:0;font-size:15px}
+.co label{display:flex;gap:10px;align-items:center;min-height:44px;font-weight:700;cursor:pointer;margin-top:auto}
+.co input{width:22px;height:22px;accent-color:var(--teal)}
+.cart{position:sticky;bottom:0;background:var(--teal);color:#fff;padding:12px 0;z-index:5;border-top:4px solid var(--gold)}
+.cart .wrap{display:flex;flex-wrap:wrap;gap:10px 20px;align-items:center;justify-content:space-between}
+.cart button{background:var(--gold);border-color:var(--gold);color:#1b1a12}
+.cart .msg{font-weight:600}
+.stats{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,180px),1fr));gap:12px;margin:8px 0 20px}
+.stat{border-left:5px solid var(--teal);padding:4px 12px}
+.stat span{display:block;color:var(--mut);font-size:14px}
+.stat b{font:400 30px/1.15 Limelight,serif}
+.up{color:var(--up)}.dn{color:var(--red)}
+table{border-collapse:collapse;width:100%;font-size:15px;background:var(--card)}
+th,td{border:1px solid var(--line);padding:7px 9px;text-align:right}
+th:first-child,td:first-child{text-align:left}
+th{background:var(--teal);color:#fff;font-weight:700}
+tfoot td{font-weight:800}
+details{border:2px solid var(--line);border-radius:10px;margin:10px 0;background:var(--card)}
+summary{cursor:pointer;padding:12px 16px;font-weight:700;min-height:44px}
+details>div{padding:0 16px 16px}
+.row{display:flex;flex-wrap:wrap;gap:10px;align-items:center}
+.note{color:var(--mut);font-size:14px}
+.box{background:var(--card);border:2px solid var(--line);border-radius:10px;padding:16px 18px;margin:12px 0}
+.code input{max-width:240px;text-transform:uppercase}
+svg{display:block;width:100%}
+.q{margin:16px 0}.q label{font-weight:700;display:block;margin-bottom:6px}
+.teacher{background:var(--gold);color:#1b1a12;padding:14px 0}
+.teacher button{background:#1b1a12;border-color:#1b1a12}
+.teacher button.ghost{background:transparent;color:#1b1a12;border-color:#1b1a12}
+.teacher .big{font:400 26px/1.1 Limelight,serif}
+.steps{display:flex;flex-wrap:wrap;gap:6px;margin:10px 0}
+.steps span{padding:4px 10px;border-radius:999px;border:2px solid #1b1a12;font-size:13px;font-weight:700}
+.steps span.on{background:#1b1a12;color:var(--gold)}
+.lb td,.lb th{font-size:15px}.lb td:nth-child(2),.lb th:nth-child(2){text-align:left}
+.dlg{position:fixed;inset:0;background:#0009;display:grid;place-items:center;z-index:20;padding:16px}
+.dlg>div{background:var(--card);color:var(--ink);border-radius:12px;padding:20px;max-width:440px}
+a.btnlink{display:inline-flex;align-items:center;min-height:44px;padding:0 18px;margin-top:10px;border-radius:8px;background:var(--teal);color:#fff;font-weight:700;text-decoration:none}
+.mcq{margin:16px 0;padding:14px 16px;border:2px solid var(--line);border-radius:10px;background:var(--card)}.mcq legend{font-weight:700;padding:0 4px}.mcq label{display:flex;gap:10px;align-items:flex-start;min-height:40px;padding:6px 0;cursor:pointer}.mcq input{width:20px;height:20px;margin-top:2px;accent-color:var(--teal);flex:none}.mcq.ok{border-color:var(--up)}.mcq.no{border-color:var(--red)}.mcq .why{margin:6px 0 0;font-size:15px}
+.hide{display:none!important}
+.scroll{overflow-x:auto}
+@media(max-width:600px){table{font-size:13px}th,td{padding:6px 5px}}
+</style></head><body>
+<header><div class="wrap"><div><h1>The Stock Market Game</h1><p>Invest in 1918. Hold on through the Roaring Twenties. Survive 1929?</p></div><div class="pill" id="pill">Market closed</div></div></header>
+
+<div class="teacher hide" id="teacher"><div class="wrap">
+  <div class="row" style="justify-content:space-between"><div><div class="big" id="tNow">Teacher controls</div><div id="tSub" style="font-weight:600"></div></div>
+  <div class="row"><button class="ghost" id="tBack">◀ Back</button><button id="tNext">Next ▶</button></div></div>
+  <div class="steps" id="tSteps"></div>
+  <div class="row" style="justify-content:space-between"><div id="tCode" style="font-weight:700"></div>
+  <div class="row"><label class="row" style="font-weight:700;min-height:44px"><input type="checkbox" id="tPlay" style="width:20px;height:20px"> Show student view</label><button class="ghost" id="tNew">New class period</button></div></div>
+</div></div>
+
+<div class="board"><div class="wrap">
+  <div class="head"><div class="yr" id="bYear">Opening Day 1918</div><div id="bSub" style="color:#cfe3e6;font-weight:600">Every stock starts at $10 a share</div></div>
+  <div class="tiles" id="tiles"></div>
+</div></div>
+
+<main>
+<section id="lbSec" class="hide band"><div class="wrap">
+  <div class="row" style="justify-content:space-between"><h2 style="margin:0">Class leaderboard</h2><button class="ghost" id="lbHide">Hide scores</button></div>
+  <p class="note">Ranked by net worth at the prices on the board. <span id="lbCount"></span></p>
+  <div class="row" style="margin-bottom:10px"><span id="fStat" class="note" role="status" style="font-weight:600">Connecting to your Google Form responses…</span><button class="ghost hide" id="fRefresh" style="min-height:36px">Refresh now</button></div><p id="fBad" class="note"></p>
+  <div class="scroll" id="lbWrap"><table class="lb"><thead><tr><th>#</th><th>Student</th><th>Stocks</th><th>Credit</th><th>Net worth</th><th>Profit/loss</th><th></th></tr></thead><tbody id="lbBody"></tbody></table></div>
+  <div class="box"><h3>Add a student</h3><p class="note" style="margin:4px 0 10px">After buying, each student sees a portfolio code: the numbers of the companies they bought (for example 1458). Type their name and code.</p>
+  <div class="row"><input type="text" id="lbName" placeholder="Name" maxlength="40" autocomplete="off" style="max-width:260px" aria-label="Student name"><input type="text" id="lbCode" placeholder="Code, e.g. 1458" maxlength="12" inputmode="numeric" autocomplete="off" style="max-width:180px" aria-label="Portfolio code"><button id="lbAdd">Add</button></div>
+  <p id="lbMsg" class="note" role="status"></p>
+  <details><summary>Paste a whole class list</summary><div><p class="note">One student per line: name, then code. For example <b>Maria Lopez, 2368</b>. Works with a column copied from a spreadsheet or form.</p><textarea id="lbPaste" aria-label="Class list"></textarea><div class="row" style="margin-top:8px"><button id="lbPasteBtn">Add these students</button><button class="ghost" id="lbClear">Clear the list</button></div></div></details></div>
+</div></section>
+<section id="newsSec" class="hide"><div class="wrap"><div id="news"></div></div></section>
+
+<section id="stu"><div class="wrap">
+  <!-- buy phase -->
+  <div id="buy">
+    <h2>Choose your stocks</h2>
+    <div class="box"><p style="margin:0 0 8px">You have <b>$300 cash</b> and a <b>$200 line of credit</b>. Each certificate is <b>10 shares at $10 = $100</b>, one per company.</p>
+    <ul style="margin:0;padding-left:20px"><li>You must spend all $300 cash, so buy at least 3 companies.</li><li>Buy a 4th or 5th company with your credit ($100 each), or don't. If you don't use it, you lose it. Anything you borrow is paid back at the end.</li><li>Once you buy, you can't sell or change your stocks until the game ends.</li><li>After you buy, you'll get a <b>portfolio code</b>. Submit it to the class leaderboard right away (steps below).</li></ul></div>
+    <div class="box" style="border-color:var(--gold)"><h3 style="margin-bottom:6px">How to get on the class leaderboard</h3><ol style="margin:0;padding-left:22px"><li>Type your <b>first and last name</b> in the box below.</li><li>Check the boxes for 3 to 5 companies, then click <b>Buy these stocks</b>.</li><li>Your <b>portfolio code</b> appears at the top of your portfolio. It's the numbers of the companies you bought.</li><li>Click <b>Submit to class leaderboard</b>. A Google Form opens with your name and code already filled in.</li><li>Sign in with your <b>school Google account</b> if it asks, check your name and code, and press <b>Submit</b>.</li><li>Come back to this tab. Your name will show up on your teacher's leaderboard within a minute.</li></ol></div>
+    <div class="row" style="margin:14px 0"><label for="nm" style="font-weight:700">Your name</label><input type="text" id="nm" maxlength="40" autocomplete="off" style="max-width:320px"></div>
+    <p id="buyGate" class="note"></p>
+    <div class="cards" id="cards"></div>
+  </div>
+  <!-- hold phase -->
+  <div id="hold" class="hide">
+    <h2 id="hTitle">Your portfolio</h2>
+    <p class="note" id="hOwned"></p>
+    <div class="box" style="border-color:var(--gold)"><span class="note">Your portfolio code. Follow the steps below to submit it to the class leaderboard.</span><div id="pCode" style="font:400 40px/1.1 Limelight,serif;letter-spacing:.08em"></div><a id="formLink" class="btnlink" href="#" target="_blank" rel="noopener">Submit to class leaderboard</a><ol style="margin:10px 0 0;padding-left:22px;max-width:70ch"><li>Click <b>Submit to class leaderboard</b>. A Google Form opens in a new tab.</li><li>Sign in with your <b>school Google account</b> if it asks.</li><li>Check that your <b>name</b> and your <b>portfolio code</b> (<span class="pc2"></span>) are filled in correctly. If the code box is empty, type it in.</li><li>Press <b>Submit</b> on the form, then come back to this tab.</li><li>Submit only once. If you made a mistake, submit again with the same name and your teacher will see the newest one.</li></ol></div>
+    <div class="stats" id="stats"></div>
+    <div class="box"><h3 style="margin-bottom:6px">Your net worth over time</h3><svg id="chart" height="220" role="img" aria-label="Line chart of net worth by year"></svg></div>
+    <div class="box code hide" id="codeBox"><h3>Waiting for the next price update</h3><p style="margin:6px 0 10px">When your teacher announces the next year, type the code they give you.</p>
+      <div class="row"><input type="text" id="codeIn" autocomplete="off" aria-label="Unlock code"><button id="codeBtn">Unlock</button></div><p id="codeMsg" class="note" role="status"></p></div>
+    <p class="note hide" id="waitLive" style="font-size:16px;font-weight:600">Watch the board. Your teacher will reveal the next year.</p>
+    <h3 style="margin:22px 0 4px">Record sheet</h3>
+    <p class="note" style="margin-top:0">A = price per share, B = shares, C = old total, D = new total (A × B), E = profit or loss (D − C)</p>
+    <div id="sheets"></div>
+    <details><summary>Company profiles</summary><div id="profRef"></div></details>
+  </div>
+  <!-- end -->
+  <div id="end" class="hide">
+    <h2 style="margin-top:24px">The market has closed for good</h2>
+    <div class="box" id="final"></div>
+    <h3 style="margin-top:20px">Review questions</h3>
+    <div id="qs"></div>
+    <h3 style="margin-top:26px">Check your understanding</h3>
+    <p class="note" style="margin-top:4px">Answer all the questions, then click Check my answers. You only get one try, so read carefully.</p>
+    <div id="mc"></div>
+    <div class="row"><button id="mcBtn">Check my answers</button><span id="mcMsg" style="font-weight:700" role="status"></span></div>
+    <div class="box"><h3>Turn it in</h3><p style="margin:6px 0 10px">Copy your results and answers, then paste them into the assignment on Canvas.</p>
+    <div class="row"><button id="copyBtn">Copy my answers</button><button class="ghost hide" id="dlBtn">Download as a file</button></div><p id="copyMsg" class="note" role="status"></p>
+    <textarea id="copyTxt" class="hide" readonly style="min-height:200px;margin-top:10px" aria-label="Your answers as text"></textarea></div>
+  </div>
+</div></section>
+</main>
+
+<div class="cart hide" id="cart"><div class="wrap"><div class="msg" id="cartMsg"></div><button id="buyBtn">Buy these stocks</button></div></div>
+<div class="dlg hide" id="dlg"><div><p id="dlgTxt" style="margin-top:0"></p><div class="row" style="justify-content:flex-end"><button class="ghost" id="dlgNo">Cancel</button><button id="dlgYes">Yes</button></div></div></div>
+
+<script>
+{
+const CO=[
+{id:'kro',n:'Kroger Foods',s:'Kroger',p:'A newly established regional food processing company. It has canneries in five of our major West Coast cities and deals basically in fruit and tomato products. It has recently offered shares to the public and it has been listed on the exchange for just one week. Market experts view this entry as rather speculative and are unwilling to venture any opinions on investment opportunities with Kroger Foods. At present, Kroger Foods hopes to buy five other regional food processors. If successful, Kroger Foods could be an excellent money-maker with the national markets. Of course, food industries always depend on agricultural prosperity and good crops; this year may be questionable. A good crop and successful merger could make many stockholders very wealthy.'},
+{id:'rca',n:'Radio Corporation (RCA)',s:'Radio Corp',p:'This company has long been considered one of the better buys in the field of electronics. This corporation seems to have a bright future. Market experts see this corporation as a good, long-term investment, which is safe and provides security for its stockholders. In the past year it has made a small gain and could continue to grow slowly. The future of Radio Corporation will depend on its new production models and if they are competitively priced.'},
+{id:'mam',n:'Mammoth Oil',s:'Mammoth Oil',p:'Owned and operated by Harry Sinclair. Mammoth has oil leases in Elk Hills in California. The newly opened field, which geologists feel may be the largest oil field in the United States, has 25 producing wells at the present time. Sinclair is rumored to have the backing of influential government employees. Mammoth has borrowed large sums of money to explore for oil in California and Wyoming and to develop Elk Hills. Secretary of the Interior Fall is reported to be a large stockholder. Sinclair’s company has not paid dividends in the past 5 years of operation. The value of Mammoth Oil stock has fluctuated between 20 cents and 5 cents a share for the past two years.'},
+{id:'got',n:'The National Bank of Gotham',s:'Gotham Bank',p:'This bank is one of the oldest, wealthiest, and most conservative financial houses in the country. The owner is proud of saying that his bank still operates on the same principles first established by Alexander Hamilton in 1790. This stock is so stable that when it once dropped two points in a week, back in 1893, it set off a small-scale recession. This bank has paid an annual dividend for 130 years.'},
+{id:'dur',n:'Durant Motors',s:'Durant Motors',p:'This corporation was founded by a well-to-do carriage maker in Flint, Michigan. Durant took over several undercapitalized companies and brought together 12 auto producers, including Oakland Motors. Rapid expansion has left the company badly undercapitalized. Management suggests that Durant Motors may be taken over by the banks. The company is attempting to produce a low-cost car and has hired Charles “Boss” Kettering to manage a number of plants. Kettering plans to produce a car with a “self-starter.” Durant Motors presently produces the Locomobile, the Durant-Four and the Flint. His long-range plans are to develop a giant combination of automobile manufacturers. At this time investment in Durant Motors is risky due to a lack of capital.'},
+{id:'mid',n:'Midland Power Utility Corporation',s:'Midland Power',p:'Owned and operated by financial genius Samuel Insull. Midland is part of a billion-dollar corporation operation in 32 states. Several of the most powerful banks and brokerage houses of the Midwest are regarded as his instruments. Midland produces electricity for central Chicago and is expanding into the suburbs. Midland has developed and is using giant steam turbines to generate power. Insull’s financial manipulation and the mass marketing of stock has made Midland one of the most powerful corporations in the Midwest.'},
+{id:'kp',n:'Kansas Pacific Railroad',s:'Kansas Pacific',p:'The K & P has been in existence for over 60 years. Their assets are many and diversified. In the past they have shown to be a stable company with small but regular dividends. While many railroads are faced with declining profits, the K & P shows a steady increase. They are presently expanding into the Southwest and plan to extend their holdings into Mexico.'},
+{id:'tel',n:'Tel-Tone',s:'Tel-Tone',p:'This telephone company is just being capitalized. This is their first public offering of stock. They presently plan to raise 12 million dollars and manufacture a dial-telephone. This process reportedly will revolutionize the use of the telephone. Their management is young and inexperienced. Any capital invested should be considered high risk. But currently, their stock is one of the hottest on the exchange. It has tripled in value since it was placed on the market less than two months ago.'}];
+const Y=JSON.parse(decodeURIComponent(escape(atob('W3sicyI6IDMsICJsIjogIjE5MjAiLCAiYyI6ICJKQVpaIiwgInB4IjogWzEyLCAxMywgMTQsIDExLCA3LCAxMywgOSwgMTVdLCAibmV3cyI6IFsiUHVyY2hhc2VzIGEgV2VzdCBDb2FzdCBmb29kIGNoYWluIiwgIk5ldyBtb2RlbCByZWxlYXNlZCB3aXRoIGJ1aWx0LWluIGFudGVubmEiLCAiOSBvaWwgd2VsbHMgYmVnaW4gcHJvZHVjdGlvbiBpbiBXeW9taW5nIGZpZWxkIiwgIkJhbmsgZGVjbGFyZXMgNiUgZGl2aWRlbmQiLCAiRmFpbHMgdG8gbWFrZSBwYXltZW50IG9uIG5vdGVzIHRvIHRoZSBHb3RoYW0gQmFuayIsICJFeHRlbmRzIHNlcnZpY2VzIGludG8gTWljaGlnYW4gYW5kIFdpc2NvbnNpbiIsICJXaWxsIHBheSBubyBkaXZpZGVuZHMgdGhpcyB5ZWFyIGJlY2F1c2Ugb2YgdGhlIGV4cGFuc2lvbiBTb3V0aHdlc3QiLCAiRGlhbCB0ZWxlcGhvbmVzIHdpbGwgYmUgaW5zdGFsbGVkIGluIHBhcnRzIG9mIE5ZQyJdfSwgeyJzIjogNCwgImwiOiAiMTkyMyIsICJjIjogIkhBUkRJTkciLCAicHgiOiBbMTMsIDEzLCAxNiwgMTAsIDQsIDE5LCA5LCAxOV0sICJiIjogeyJrIjogIlNwZWNpYWwgbmV3cyBidWxsZXRpbiDCtyAxOTIzIiwgImgiOiAiSGFyZGluZyBEaWVzIiwgInQiOiBbIlByZXNpZGVudCBIYXJkaW5nIGlzIHN1ZmZlcmluZyBmcm9tIGEgY29yb25hcnkgc2VpenVyZSBhbmQgbWF5IGhhdmUgcG5ldW1vbmlhLiBIZSBpcyByZXBvcnRlZCB0byBiZSBkeWluZy4gVGhlIHN0b2NrIG1hcmtldCB3aWxsIGNsb3NlIGZvciBuZXcgcG9zdGluZ3MuIl19fSwgeyJzIjogNSwgImwiOiAiMTkyNSIsICJjIjogIkZMQVBQRVIiLCAicHgiOiBbMTIsIDE1LCAyMSwgMTIsIDcsIDIyLCAxMSwgMjRdLCAibmV3cyI6IFsiQ29ybiBibGlnaHQgb24gS3JvZ2VyIGZhcm1zIGNhdXNlcyA5MCUgbG9zcyBvZiBjcm9wIiwgIlNwZWN1bGF0aW9uIG9uIG5ldyBwYXRlbnQgY2F1c2VzIHJpc2UgaW4gc3RvY2sgcHJpY2VzIiwgIkphcGFuZXNlIG9mZmVyIHRvIGJ1eSB0aGUgdG90YWwgcHJvZHVjdGlvbiBvZiBFbGsgSGlsbHMiLCAiRnJlbmNoIGdvdmVybm1lbnQgYW5ub3VuY2VzIGl0IHdpbGwgYmVnaW4gdG8gcGF5IGl0cyBXV0kgd2FyIGRlYnRzIHRvIFVTIGJhbmtzIiwgIlRoZSBEdVBvbnQgZmFtaWx5IGJlZ2lucyB0byBidXkgbGFyZ2UgYmxvY2tzIG9mIER1cmFudCIsICJDeXJ1cyBFYXRvbiBtYXkgYmUgYXR0ZW1wdGluZyB0byB0YWtlIG92ZXIgTWlkbGFuZCBieSBwdXJjaGFzaW5nIGxhcmdlIHF1YW50aXRpZXMgb2Ygc3RvY2siLCAiU3BlY3VsYXRpb24gb24gaW5jcmVhc2VkIHByb2ZpdHMgZnJvbSBob2xkaW5ncyBpbiBNZXhpY28gY2F1c2VzIHN0b2NrIHByaWNlIHRvIHJpc2UiLCAiQW5ub3VuY2VzIGNvbXBsZXRpb24gb2Ygc3VjY2Vzc2Z1bCBtZXJnZXIuIFNwZWN1bGF0aW9uIG9uIHRoZSBtYXJrZXQgY29udGludWVzIl19LCB7InMiOiA2LCAibCI6ICIxOTI3IiwgImMiOiAiTElOREJFUkdIIiwgInB4IjogWzE0LCAxNiwgMTMsIDEyLCAxMCwgMTgsIDEwLCAyMl0sICJuZXdzIjogWyJDcm9wcyByZWJvdW5kIGFmdGVyIGNvcm4gYmxpZ2h0IiwgIlJ1bW9yZWQgbWVyZ2VyIHdpdGggdGhlIEVkaXNvbiBDb21wYW55IGNhdXNlcyBzdG9jayB0byByaXNlIiwgIkNvbmdyZXNzaW9uYWwgY29tbWl0dGVlIGJlZ2lucyBhbiBpbnZlc3RpZ2F0aW9uIG9mIHRoZSBNYW1tb3RoIE9pbCBsZWFzZXMgZm9yIHBvc3NpYmxlIGZyYXVkIiwgIkJhbmsgc3RvY2tzIHJlbWFpbiB1bmNoYW5nZWQiLCAiQ2hldnJvbGV0IGlzIGhpcmVkIHRvIGRlc2lnbiBhbiBpbmV4cGVuc2l2ZSBjYXIiLCAiQ3lydXMgRWF0b24gYmVnaW5zIGR1bXBpbmcgbGFyZ2UgYmxvY2tzIG9mIE1pZGxhbmQgc3RvY2sgb24gYSBkZXByZXNzZWQgbWFya2V0IiwgIkRyb3VnaHQgaW4gdGhlIFNvdXRod2VzdCBjYXVzZXMgcHJvZml0cyB0byBmYWxsIiwgIkRyb3Agb2YgdHdvIHBvaW50cyBjYXVzZWQgYnkgSi5QLiBNb3JnYW4gc2VsbGluZyAyMDAsMDAwIHNoYXJlcy4gQnJva2VycyBzZWUgb25seSBhIHRlbXBvcmFyeSBzZXRiYWNrIl19LCB7InMiOiA3LCAibCI6ICIxOTI4IiwgImMiOiAiSE9PVkVSIiwgInB4IjogWzEzLCAxNCwgNywgMTYsIDEzLCAxNSwgMTIsIDIwXSwgIm5ld3MiOiBbIkZvb2QgcHJpY2VzIGFyZSBkZXByZXNzZWQgYmVjYXVzZSBvZiBhZ3JpY3VsdHVyYWwgc3VycGx1c2VzIiwgIk1lcmdlciB3aXRoIEVkaXNvbiBmYWlscyIsICJPd25lciBpcyBjYWxsZWQgYmVmb3JlIGNvbmdyZXNzaW9uYWwgY29tbWl0dGVlIGZvciBmcmF1ZCIsICJBbm5vdW5jZXMgcHJvZml0cyBoYXZlIGluY3JlYXNlZCIsICJEdXJhbnQgTW90b3JzIGFuZCBGaXNoZXIgQm9keSBhbm5vdW5jZSBtZXJnZXIiLCAiTmV3c3BhcGVyIHJlcG9ydCBzdWdnZXN0cyBjb21wYW55IGlzIG9uIHRoZSBicmluayBvZiBmYWlsdXJlIiwgIk5ldyBvaWwgZmllbGRzIGNhdXNlIGJvb20gaW4gcmFpbHJvYWRzIiwgIkZhaWxzIHRvIHJpc2UgYXMgcHJlZGljdGVkIl19LCB7InMiOiA4LCAibCI6ICJPY3QgMjMsIDE5MjkiLCAiYyI6ICJNQVJHSU4iLCAiYiI6IHsiayI6ICJTcGVjaWFsIGFubm91bmNlbWVudCDCtyBXZWRuZXNkYXksIE9jdG9iZXIgMjMsIDE5MjkiLCAiaCI6ICJUaGUgTWFya2V0IFNsaXBzIiwgInQiOiBbIlRoZSBtYXJrZXQgc2xpcHBlZCB0b2RheSBhcyB0aGUgZ292ZXJubWVudCBhbm5vdW5jZWQgdGhhdCBob21lIGNvbnN0cnVjdGlvbiwgYW4gaW5kaWNhdG9yIG9mIHByb3NwZXJpdHksIHdhcyBhdCBhbiBhbGwtdGltZSBsb3cuIiwgIlRoZSBGZWRlcmFsIFJlc2VydmUgQm9hcmQgYWxzbyBhbm5vdW5jZWQgdGhhdCBhIGNoYW5nZSBpbiB0aGUgcHJpbWUgaW50ZXJlc3QgcmF0ZSB3b3VsZCB0YWtlIHBsYWNlIGluIHRoZSBuZWFyIGZ1dHVyZTsgc3BlY3VsYXRpb24gb24gdGhlIHN0b2NrIG1hcmtldCBpcyBnZXR0aW5nIG91dCBvZiBoYW5kLiIsICJJdCBpcyBydW1vcmVkIHRoYXQgdGhlIEhvdXNlIG9mIE1vcmdhbiBpbnRlbmRzIHRvIHNlbGwgMTIgbWlsbGlvbiBzaGFyZXMgb2YgY29tbW9uIHN0b2NrIGF0IGEgbG9zcywgYmVmb3JlIGludGVyZXN0IHJhdGVzIGNoYW5nZS4iLCAiVGhlIEdvdGhhbSBCYW5rIGFubm91bmNlZCB0aGF0IG1hcmdpbiBidXllcnMgb2Ygc3RvY2sgYXJlIGJlaW5nIG5vdGlmaWVkIHRoYXQgdGhleSBtdXN0IHB1dCB1cCBtb3JlIG1vbmV5IHRvIGNvdmVyIHRvZGF54oCZcyBsb3NzZXMuIl19fSwgeyJzIjogOSwgImwiOiAiQmxhY2sgVHVlc2RheSAxOTI5IiwgImMiOiAiUEFOSUMiLCAicHgiOiBbOCwgNCwgMiwgMTIsIDEyLCAzLCA4LCA2XSwgImIiOiB7ImsiOiAiVHVlc2RheSwgT2N0b2JlciAyOSwgMTkyOSDCtyBCbGFjayBUdWVzZGF5IiwgImgiOiAiUGFuaWMgSGl0cyBXYWxsIFN0cmVldCIsICJ0IjogWyIxNiBtaWxsaW9uIHNoYXJlcyBhcmUgdHJhZGVkIGluIG9uZSBkYXkgb24gdGhlIE5ldyBZb3JrIEV4Y2hhbmdlLiAkMTQgYmlsbGlvbiBpcyBsb3N0IGJ5IHN0b2NraG9sZGVycyBpbiBvbmUgZGF5IGFzIHRoZSBtYXJrZXQgdGFrZXMgdGhlIGdyZWF0ZXN0IGRpdmUgaW4gaGlzdG9yeS4iXX19XQ=='))));
+const QS=['Explain how buying on margin (using your line of credit) made the crash worse for both investors and banks. Use your own results as an example: did you borrow, and how did it affect your final total?','The stock market crash was one cause of the Great Depression, but not the only one. Look back at the game headlines and name two other problems in the 1920s economy. Explain how each one helped lead to the Depression.'];
+const MC=[
+{q:'What does "buying on margin" mean?',o:['Buying stock with borrowed money, using the stock itself as collateral','Buying only the cheapest stocks on the market','Selling your stock just before the price drops','Buying stock directly from the company instead of a broker'],a:0,w:'Buying on margin meant borrowing to buy stock. In the game, your $200 line of credit worked the same way.'},
+{q:'In the game, why were students who borrowed the full $200 hurt the most by the crash?',o:['They paid higher prices for their stocks','They still owed $200 even after their stock lost most of its value','They were not allowed to buy Gotham Bank','Their interest rate doubled on Black Tuesday'],a:1,w:'The debt stayed the same while the stock lost value, so borrowers could end up with almost nothing, or owing money.'},
+{q:'On October 23, 1929, the Gotham Bank notified margin buyers that they "must put up more money to cover today\'s losses." What is this called?',o:['A dividend','A bank holiday','A stock split','A margin call'],a:3,w:'A margin call forced investors to pay more cash or have their stock sold. Many had to sell at once, which pushed prices down further.'},
+{q:'What happened on Black Tuesday, October 29, 1929?',o:['The government closed the stock market for a week','Banks paid back all depositors','About 16 million shares were traded and stock prices collapsed','President Hoover declared the Depression over'],a:2,w:'Panic selling on Black Tuesday made it the worst day in stock market history at the time.'},
+{q:'What is speculation?',o:['Buying risky stock hoping to sell it quickly at a higher price','Buying stock to hold for many years for steady dividends','Putting money in a savings account at a bank','Lending money to the government with bonds'],a:0,w:'Speculators bet on rising prices, like the rush on Tel-Tone in the game, which drove prices far above what companies were worth.'},
+{q:'Why did bank failures spread the damage of the crash to people who never bought stock?',o:['Banks had lent depositors\' money to investors who could not pay it back, so depositors lost their savings','Banks owned every factory in the country','Banks were required to buy back all stock at 1929 prices','Only stockbrokers kept money in banks'],a:0,w:'When borrowers could not repay, banks ran out of money and closed, wiping out ordinary people\'s savings.'},
+{q:'Which statement best describes how the crash relates to the Great Depression?',o:['The crash was the only cause of the Great Depression','The Great Depression started before World War I','The crash had no effect on the rest of the economy','The crash was one major cause, along with problems like overproduction, struggling farms, and bank failures'],a:3,w:'Historians see the crash as a trigger that exposed deeper weaknesses in the 1920s economy.'}];
+const STEPS=['Before class','Market open','Market closed',...Y.map(y=>y.l)];
+const LAST=STEPS.length-1;
+const $=id=>document.getElementById(id);
+const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const money=n=>(n<0?'−$':'$')+Math.abs(n).toLocaleString();
+const signed=n=>(n>0?'+':'')+money(n);
+const cls=n=>n>0?'up':n<0?'dn':'';
+const KEY='smg-1929-v2';
+let me={name:'',picks:[],locked:false,mode:'',codeStep:1,answers:{},round:''};
+try{const s=JSON.parse(localStorage.getItem(KEY)||'null');if(s)me={...me,...s}}catch(e){}
+const saveLocal=()=>{try{localStorage.setItem(KEY,JSON.stringify(me))}catch(e){}};
+let live=null; // {step,round}
+let db=null,user=null,uid=null,isT=false,players=[],dl=null,lastShown=-1;
+
+const priceAt=(i,step)=>{let p=10;for(const y of Y){if(y.s<=step&&y.px)p=y.px[i]}return p};
+const pricedYears=step=>Y.filter(y=>y.px&&y.s<=step);
+const codeOf=pk=>pk.map(id=>CO.findIndex(c=>c.id===id)+1).sort().join('');
+const parseCode=s=>{const d=String(s).replace(/[^0-9]/g,'').split('');const u=[...new Set(d)];return u.length===d.length&&u.length>=3&&u.length<=5&&u.every(n=>n>='1'&&n<='8')?u.sort().map(n=>CO[n-1].id):null};
+const debtOf=pk=>Math.max(0,pk.length-3)*100;
+const valueOf=(pk,step)=>pk.reduce((a,id)=>a+priceAt(CO.findIndex(c=>c.id===id),step)*10,0);
+const myStep=()=>!me.locked?(live?live.step:1):(me.mode==='live'&&live?live.step:me.codeStep);
+const boardStep=()=>isT&&!$('tPlay').checked?(live?live.step:0):(me.locked?myStep():(live?Math.min(live.step,2):1));
+
+function renderBoard(){
+  const st=boardStep(),yrs=pricedYears(st),cur=yrs[yrs.length-1],prev=yrs[yrs.length-2];
+  const lbl=st<3?'Opening Day 1918':(Y.find(y=>y.s===st)||{}).l;
+  $('bYear').textContent=lbl;
+  $('bSub').textContent=st<3?'Every stock starts at $10 a share':st===8?'Prices not posted yet. Read the bulletin.':'Price per share';
+  $('pill').textContent=st===0?'Market not open yet':st===1?'Market open: buy now':st===2?'Market closed':st>=LAST?'Game over':'Prices updated: '+lbl;
+  const flash=st!==lastShown&&lastShown!==-1;
+  $('tiles').innerHTML=CO.map((c,i)=>{
+    const p=cur?cur.px[i]:10,o=prev?prev.px[i]:10,d=cur?p-o:0;
+    const mine=me.locked&&me.picks.includes(c.id)&&!(isT&&!$('tPlay').checked);
+    return `<div class="tile${mine?' mine':''}${flash&&cur?' flash':''}">${mine?'<span class="mk">Yours</span>':''}<div class="n">${i+1}. ${c.s}</div><div class="p">$${p}</div><div class="c ${d>0?'up':d<0?'dn':'eq'}">${cur?(d>0?'▲ +':d<0?'▼ −':'● ')+(d?'$'+Math.abs(d):'no change'):'starting price'}</div></div>`}).join('');
+  lastShown=st;
+}
+function renderNews(){
+  const st=boardStep(),y=Y.filter(y=>y.s<=st).pop();
+  if(!y){$('newsSec').classList.add('hide');return}
+  $('newsSec').classList.remove('hide');
+  let h='';
+  const bl=Y.filter(b=>b.b&&(b.s===st||(st===9&&b.s===8)));
+  for(const b of bl.sort((a,c)=>c.s-a.s))h+=`<div class="news"><div class="k">${b.b.k}</div><h3>${b.b.h}</h3>${b.b.t.map(t=>`<p>${t}</p>`).join('')}</div>`;
+  if(y.news){h+=`<h2>The news in ${y.l}</h2><div class="heads">`+CO.map((c,i)=>`<div class="hd${me.locked&&me.picks.includes(c.id)?' mine':''}"><b>${c.s}: $${y.px[i]}</b><span>${y.news[i]}</span></div>`).join('')+'</div>'}
+  $('news').innerHTML=h;
+}
+function renderCards(){
+  const used=me.picks.length,can=!me.locked;
+  $('cards').innerHTML=CO.map((c,i)=>{const on=me.picks.includes(c.id);return `<article class="co${on?' on':''}"><h3>${i+1}. ${c.n}</h3><p>${c.p}</p><label><input type="checkbox" data-id="${c.id}"${on?' checked':''}${!can||(!on&&used>=5)?' disabled':''}> Buy 10 shares for $100</label></article>`}).join('');
+  $('profRef').innerHTML=CO.map(c=>`<p><b>${c.n}.</b> ${c.p}</p>`).join('');
+}
+function renderCart(){
+  const n=me.picks.length,cash=Math.min(n,3)*100,cr=debtOf(me.picks);
+  const st=live?live.step:1,open=st===1||!live;
+  let msg=`${n} of 5 picked · Cash spent ${money(cash)} of $300 · Credit used ${money(cr)} of $200`;
+  if(n<3)msg+=` · Pick ${3-n} more to spend all your cash`;
+  $('cartMsg').textContent=msg;
+  $('buyBtn').disabled=!(n>=3&&n<=5&&open&&me.name.trim());
+  $('buyGate').textContent=!me.name.trim()?'Type your name before you buy.':live&&st===0?'The market is not open yet. Read the profiles and plan your picks.':live&&st>=2?'The market is closed. Ask your teacher if you still need to buy.':'';
+}
+function sheetFor(y,i,pk){
+  const prevY=Y.filter(z=>z.px&&z.s<y.s).pop();
+  let C=0,D=0;
+  const rows=pk.map(id=>{const k=CO.findIndex(c=>c.id===id),a=y.px[k],o=(prevY?prevY.px[k]:10)*10,d=a*10;C+=o;D+=d;return `<tr><td>${CO[k].s}</td><td>$${a}</td><td>10</td><td>${money(o)}</td><td>${money(d)}</td><td class="${cls(d-o)}">${signed(d-o)}</td></tr>`}).join('');
+  return `<details${i?'':' open'}><summary>${y.l}: ${signed(D-C)} this round</summary><div class="scroll"><table><thead><tr><th>Company</th><th>Price (A)</th><th>Shares (B)</th><th>Old total (C)</th><th>New total (D)</th><th>Profit/loss (E)</th></tr></thead><tbody>${rows}</tbody><tfoot><tr><td>Total</td><td></td><td></td><td>${money(C)}</td><td>${money(D)}</td><td class="${cls(D-C)}">${signed(D-C)}</td></tr></tfoot></table></div></details>`;
+}
+/* ===== SETUP: your Google Form and its response Sheet ===== */
+const FORM='https://docs.google.com/forms/d/e/1FAIpQLSfyu5Dlu5x2XButv3CNawUhQl-BryTemXQ24sIxBfDOAYj7bg/viewform?usp=pp_url';  // pre-filled form link, cut off right after usp=pp_url
+const NAME_ENTRY='entry.635307478', CODE_ENTRY='entry.693385566';  // entry.NNN ids for the Name and Portfolio code questions
+const SHEET_ID='1eG3iieNTLLPXFZnMYYtaBNqt46n5ta2OWZ64piTQSww';  // id of the form's response Sheet
+const FORM_ON=/^https:\/\/docs\.google\.com\/forms\//.test(FORM);
+/* ========================================================== */
+function renderHold(){
+  const st=myStep(),pk=me.picks;$('pCode').textContent=codeOf(pk);document.querySelectorAll('.pc2').forEach(e=>e.textContent=codeOf(pk));if(FORM_ON)$('formLink').href=FORM+'&'+NAME_ENTRY+'='+encodeURIComponent(me.name.trim())+'&'+CODE_ENTRY+'='+codeOf(pk);$('formLink').classList.toggle('hide',!FORM_ON);const v=valueOf(pk,st),debt=debtOf(pk),net=v-debt;
+  $('hOwned').textContent='You own: '+pk.map(id=>CO.find(c=>c.id===id).s).join(', ')+(debt?` · You borrowed ${money(debt)} on credit`:' · You did not use credit');
+  $('stats').innerHTML=[['Stock value',money(v),''],['Debt to repay',money(debt),''],['Net worth',money(net),''],['Profit or loss vs. $300 cash',signed(net-300),cls(net-300)]].map(s=>`<div class="stat"><span>${s[0]}</span><b class="${s[2]}">${s[1]}</b></div>`).join('');
+  const ys=pricedYears(st);
+  $('sheets').innerHTML=ys.length?ys.slice().reverse().map((y,i)=>sheetFor(y,i,pk)).join(''):`<div class="box"><b>Opening Day 1918.</b> You bought ${pk.length} certificates: ${money(pk.length*100)} in stock. Prices will change when the market reopens in 1920.</div>`;
+  const codeMode=me.mode!=='live';
+  $('codeBox').classList.toggle('hide',!codeMode||st>=LAST);
+  $('waitLive').classList.toggle('hide',codeMode||st>=LAST);
+  drawChart();
+}
+function drawChart(){
+  const svg=$('chart'),W=svg.clientWidth||600,H=220,st=myStep();
+  const pts=[{l:'1918',v:me.picks.length*100-debtOf(me.picks)},...pricedYears(st).map(y=>({l:y.l.replace(/^.*(\d{4})$/,'$1'),v:valueOf(me.picks,y.s)-debtOf(me.picks)}))];
+  const all=pts.map(p=>p.v).concat([300,0]),mx=Math.max(...all)*1.1,mn=Math.min(...all);
+  const L=62,R=16,T=14,B=30,x=i=>L+(W-L-R)*(pts.length<2?0.5:i/(Y.filter(y=>y.px).length)),y=v=>T+(H-T-B)*(1-(v-mn)/((mx-mn)||1));
+  const ticks=[mn,300,Math.round(mx/100)*100].filter((t,i,a)=>a.indexOf(t)===i);
+  let s=ticks.map(t=>`<line x1="${L}" x2="${W-R}" y1="${y(t)}" y2="${y(t)}" stroke="currentColor" opacity="${t===300?.5:.15}" ${t===300?'stroke-dasharray="5 4"':''}/><text x="${L-6}" y="${y(t)+4}" text-anchor="end" font-size="12" fill="currentColor" opacity=".7">${money(t)}</text>`).join('');
+  s+=`<polyline fill="none" stroke="#0f4c5c" stroke-width="3" points="${pts.map((p,i)=>x(i)+','+y(p.v)).join(' ')}"/>`;
+  s+=pts.map((p,i)=>`<circle cx="${x(i)}" cy="${y(p.v)}" r="5" fill="${p.v<300?'#c8102e':'#0f4c5c'}"/><text x="${x(i)}" y="${H-8}" text-anchor="middle" font-size="12" fill="currentColor">${p.l}</text>`).join('');
+  svg.style.color='var(--ink)';svg.innerHTML=s;
+}
+const chartRO=new ResizeObserver(()=>{if(!$('hold').classList.contains('hide'))drawChart()});chartRO.observe($('chart'));
+function renderEnd(){
+  const pk=me.picks,v=valueOf(pk,LAST),debt=debtOf(pk),net=v-debt,pl=net-300;
+  $('final').innerHTML=`<p style="margin-top:0">Sell all your stock at the October 29, 1929 prices:</p><div class="stats"><div class="stat"><span>Stock sold for</span><b>${money(v)}</b></div><div class="stat"><span>Minus your debt</span><b>${money(debt)}</b></div><div class="stat"><span>You walk away with</span><b class="${net<0?'dn':''}">${money(net)}</b></div><div class="stat"><span>Profit or loss on your $300</span><b class="${cls(pl)}">${signed(pl)}</b></div></div>${net<0?'<p><b>You owe the bank more than your stock is worth.</b> Selling everything still leaves you in debt.</p>':''}`;
+  if(!$('qs').children.length){$('qs').innerHTML=QS.map((q,i)=>`<div class="q"><label for="q${i}">${i+1}. ${q}</label><textarea id="q${i}" data-i="${i}"></textarea></div>`).join('');QS.forEach((q,i)=>$('q'+i).value=me.answers[i]||'')}
+  renderMC();
+  $('dlBtn').classList.toggle('hide',!dl);
+}
+const mcScore=()=>MC.reduce((s,q,i)=>s+((me.mc||{})[i]===q.a?1:0),0);
+function renderMC(){
+  const st=me.mc||{},done=!!me.mcDone,L='ABCD';
+  $('mc').innerHTML=MC.map((q,i)=>`<fieldset class="mcq${done?(st[i]===q.a?' ok':' no'):''}"><legend>${i+1}. ${q.q}</legend>${q.o.map((o,k)=>`<label><input type="radio" name="mc${i}" value="${k}" data-q="${i}"${st[i]===k?' checked':''}${done?' disabled':''}> <span><b>${L[k]}.</b> ${o}${done&&k===q.a?' <b class="up">✓ correct answer</b>':''}</span></label>`).join('')}${done?`<p class="why"><b class="${st[i]===q.a?'up':'dn'}">${st[i]===q.a?'Correct.':'Not quite.'}</b> ${q.w}</p>`:''}</fieldset>`).join('');
+  $('mcBtn').classList.toggle('hide',done);
+  $('mcMsg').textContent=done?`Score: ${mcScore()} out of ${MC.length}`:'';
+}
+function render(){
+  const tOnly=isT&&!$('tPlay').checked;
+  renderBoard();renderNews();
+  $('stu').classList.toggle('hide',tOnly);
+  const st=myStep(),showBuy=!tOnly&&!me.locked,showHold=!tOnly&&me.locked;
+  $('buy').classList.toggle('hide',!showBuy);$('cart').classList.toggle('hide',!showBuy);
+  $('hold').classList.toggle('hide',!showHold);
+  $('end').classList.toggle('hide',!(showHold&&st>=LAST));
+  if(showBuy){renderCards();renderCart();if(document.activeElement!==$('nm'))$('nm').value=me.name}
+  if(showHold)renderHold();
+  if(showHold&&st>=LAST)renderEnd();
+  if(isT)renderTeacher();
+}
+// student events
+$('nm').addEventListener('input',e=>{me.name=e.target.value;saveLocal();renderCart()});
+$('cards').addEventListener('change',e=>{const id=e.target.dataset.id;if(!id)return;me.picks=e.target.checked?[...me.picks,id].slice(0,5):me.picks.filter(p=>p!==id);saveLocal();renderCards();renderCart()});
+let dlgFn=null;
+const ask=(t,fn,yes='Yes')=>{$('dlgTxt').textContent=t;$('dlgYes').textContent=yes;dlgFn=fn;$('dlg').classList.remove('hide');$('dlgYes').focus()};
+$('dlgNo').addEventListener('click',()=>$('dlg').classList.add('hide'));
+$('dlgYes').addEventListener('click',()=>{$('dlg').classList.add('hide');dlgFn&&dlgFn()});
+$('buyBtn').addEventListener('click',()=>{
+  const n=me.picks.length,cr=debtOf(me.picks);
+  ask(`Buy ${n} certificates (${me.picks.map(id=>CO.find(c=>c.id===id).s).join(', ')})? You'll spend $300 cash${cr?' and borrow '+money(cr)+' on credit':' and use no credit'}. You can't sell or change them later.`,async()=>{
+    me.locked=true;me.mode='code';me.codeStep=2;
+    if(live&&db&&uid){me.mode='live';me.round=live.round;try{await pushMe()}catch(e){me.mode='code'}}
+    saveLocal();window.scrollTo({top:0,behavior:'smooth'});render();
+  },'Buy');
+});
+$('codeBtn').addEventListener('click',tryCode);
+$('codeIn').addEventListener('keydown',e=>{if(e.key==='Enter')tryCode()});
+function tryCode(){
+  const v=$('codeIn').value.trim().toUpperCase(),y=Y.find(y=>y.c===v);
+  if(!y){$('codeMsg').textContent='That code doesn\'t match. Check the spelling with your teacher.';return}
+  if(y.s<=me.codeStep){$('codeMsg').textContent='You already unlocked that year.';return}
+  me.codeStep=y.s;$('codeIn').value='';$('codeMsg').textContent=y.l+' unlocked.';saveLocal();window.scrollTo({top:0,behavior:'smooth'});render();
+}
+$('mc').addEventListener('change',e=>{const i=e.target.dataset.q;if(i==null||me.mcDone)return;me.mc={...(me.mc||{}),[i]:+e.target.value};saveLocal()});
+$('mcBtn').addEventListener('click',()=>{const n=MC.filter((q,i)=>(me.mc||{})[i]==null).length;if(n){$('mcMsg').textContent=`Answer all the questions first (${n} left).`;return}
+  ask('Check your answers? You can\'t change them after this.',()=>{me.mcDone=true;saveLocal();if(me.mode==='live')pushMe().catch(()=>{});renderMC()},'Check answers')});
+let qT=null;
+$('qs').addEventListener('input',e=>{const i=e.target.dataset.i;if(i==null)return;me.answers[i]=e.target.value;saveLocal();clearTimeout(qT);qT=setTimeout(()=>{if(me.mode==='live')pushMe().catch(()=>{})},1200)});
+function report(){
+  const pk=me.picks,debt=debtOf(pk),v=valueOf(pk,LAST),net=v-debt;
+  let t=`Stock Market Simulation – ${me.name}\n\nStocks bought (10 shares each): ${pk.map(id=>CO.find(c=>c.id===id).s).join(', ')}\nPortfolio code: ${codeOf(pk)}\nCash spent: $300   Credit used: ${money(debt)}\n\n`;
+  for(const y of pricedYears(LAST)){t+=y.l+': stock value '+money(valueOf(pk,y.s))+'\n'}
+  t+=`\nFinal stock value (Oct 29, 1929): ${money(v)}\nMinus debt: ${money(debt)}\nNet worth: ${money(net)}\nProfit/loss on $300: ${signed(net-300)}\n\nReview questions\n`;
+  QS.forEach((q,i)=>{t+=`\n${i+1}. ${q}\n${me.answers[i]||'(no answer)'}\n`});
+  const L='ABCD';t+=`\nCheck your understanding: ${me.mcDone?mcScore()+' out of '+MC.length:'not checked yet'}\n`;
+  MC.forEach((q,i)=>{const a=(me.mc||{})[i];t+=`${i+1}. ${a==null?'(no answer)':L[a]}${me.mcDone?(a===q.a?' (correct)':' (incorrect, answer: '+L[q.a]+')'):''}\n`});
+  return t;
+}
+$('copyBtn').addEventListener('click',async()=>{const t=report();try{await navigator.clipboard.writeText(t);$('copyMsg').textContent='Copied. Paste it into your Canvas assignment.';$('copyTxt').classList.add('hide')}catch(e){$('copyTxt').value=t;$('copyTxt').classList.remove('hide');$('copyTxt').select();$('copyMsg').textContent='Copying was blocked. Select the text below and copy it.'}});
+$('dlBtn').addEventListener('click',async()=>{try{await dl.save({filename:'Stock market game - '+(me.name||'answers').replace(/[^\w -]/g,'')+'.txt',data:report()});$('copyMsg').textContent='Saved.'}catch(e){$('copyMsg').textContent='The download didn\'t go through. Use Copy instead.'}});
+
+// live
+let pushing=false,again=false;
+async function pushMe(){
+  if(!db||!uid)throw new Error('no db');
+  if(pushing){again=true;return}pushing=true;
+  try{await db.doc('players/'+uid).set({name:me.name.slice(0,40),picks:me.picks,round:me.round,answers:me.answers,mc:me.mc||{},mcDone:!!me.mcDone,at:Date.now()})}
+  finally{pushing=false;if(again){again=false;pushMe().catch(()=>{})}}
+}
+function renderTeacher(){
+  $('teacher').classList.remove('hide');
+  const st=live?live.step:0;
+  $('tNow').textContent='Now showing: '+STEPS[st];
+  $('tSub').textContent=st<LAST?'Next: '+STEPS[st+1]:'The game is over. Students are answering the review questions.';
+  $('tNext').disabled=!db||st>=LAST;$('tBack').disabled=!db||st<=0;
+  $('tSteps').innerHTML=STEPS.map((s,i)=>`<span class="${i===st?'on':''}">${s}</span>`).join('');
+  const y=Y.find(y=>y.s===st);
+  $('tCode').textContent=y?`Code for students not signed in: ${y.c}`:st===1?'Students not signed in can buy right away.':st===0?'Press Next to open the market.':'Next step reveals 1920 prices.';
+  renderLb(st);
+}
+function renderLb(st){
+  const sec=$('lbSec');sec.classList.toggle('hide',!isT||$('tPlay').checked);
+  const seen=new Set(roster.map(r=>r.n.toLowerCase()));
+  const fr=formRows.filter(r=>!seen.has(r.n.toLowerCase())&&(!roundStart()||r.ts>=roundStart()-60000)).map(r=>({name:r.n,picks:r.pk,ri:-2}));
+  const a=roster.map((r,i)=>({name:r.n,picks:parseCode(r.c)||[],ri:i})).concat(fr).concat(players.filter(p=>live&&p.round===live.round&&p.picks.length>=3).map(p=>({...p,ri:-1})));
+  const rows=a.map(p=>{const v=valueOf(p.picks,st),d=debtOf(p.picks);return{...p,d,net:v-d}}).sort((x,y)=>y.net-x.net||x.name.localeCompare(y.name));
+  const sc=n=>lbHidden?'•••':n;
+  $('lbCount').textContent=(rows.length?`${rows.length} student${rows.length===1?'':'s'}.`:'')+(roundStart()?' Form responses count from the start of this class period.':'');
+  $('lbBody').innerHTML=rows.map((r,i)=>`<tr><td>${lbHidden?'':i+1}</td><td>${esc(r.name||'Student')}${r.ri===-1?' <span class="note">(signed in)</span>':r.ri===-2?' <span class="note">(form)</span>':''}</td><td>${r.picks.map(id=>CO.findIndex(c=>c.id===id)+1).join(' ')}</td><td>${money(r.d)}</td><td>${sc(money(r.net))}</td><td class="${lbHidden?'':cls(r.net-300)}">${sc(signed(r.net-300))}</td><td>${r.ri>=0?`<button class="ghost" data-del="${r.ri}" aria-label="Remove ${esc(r.name)}" style="min-height:36px;padding:0 10px">✕</button>`:''}</td></tr>`).join('')||'<tr><td colspan="7">No students yet. Add them below.</td></tr>';
+  $('lbHide').textContent=lbHidden?'Show scores':'Hide scores';
+}
+let roster=[],lbHidden=false,formRows=[],mcp=null;
+const SHEET=SHEET_ID,GD='Google Drive';
+const roundStart=()=>{const n=live&&+live.round;return n>1e12?n:0};
+function csvRows(s){const out=[];let row=[],f='',q=false;for(let i=0;i<s.length;i++){const ch=s[i];if(q){if(ch=='"'){if(s[i+1]=='"'){f+='"';i++}else q=false}else f+=ch}else if(ch=='"')q=true;else if(ch==','){row.push(f);f=''}else if(ch=='\n'||ch=='\r'){if(ch=='\r'&&s[i+1]=='\n')i++;row.push(f);out.push(row);row=[];f=''}else f+=ch}if(f||row.length){row.push(f);out.push(row)}return out}
+function findCsv(o,d=0){if(d>6||o==null)return null;if(typeof o==='string'){if(/portfolio code/i.test(o))return o;if(o.length>16&&/^[A-Za-z0-9+/=\s]+$/.test(o)){try{const x=decodeURIComponent(escape(atob(o.replace(/\s/g,''))));if(/portfolio code/i.test(x))return x}catch(e){}}return null}if(typeof o==='object'){for(const v of Object.values(o)){const r=findCsv(v,d+1);if(r)return r}}return null}
+function parseForm(txt){
+  let rows;
+  if(/^\s*\|/m.test(txt)&&!/,\s*portfolio code/i.test(txt))rows=txt.split('\n').filter(l=>/^\s*\|/.test(l)&&!/^\s*\|[\s:|-]+\|\s*$/.test(l)).map(l=>l.trim().replace(/^\||\|$/g,'').split('|').map(c=>c.trim()));
+  else rows=csvRows(txt);
+  const h=rows.findIndex(r=>r.some(c=>/^name$/i.test(c.trim()))&&r.some(c=>/portfolio code/i.test(c)));
+  if(h<0)return null;
+  const H=rows[h].map(c=>c.trim().toLowerCase()),ni=H.indexOf('name'),ci=H.findIndex(c=>c.includes('portfolio code')),ti=H.indexOf('timestamp');
+  const by=new Map(),bad=[];
+  for(const r of rows.slice(h+1)){const n=String(r[ni]||'').trim().slice(0,40);if(!n)continue;const pk=parseCode(r[ci]||'');const ts=ti>=0?(Date.parse(r[ti])||0):0;
+    if(!pk){bad.push(n);continue}const k=n.toLowerCase(),o=by.get(k);if(!o||ts>=o.ts)by.set(k,{n,pk,ts})}
+  return{list:[...by.values()],bad};
+}
+function onForm(ev){
+  if(ev.type==='error'){const c=ev.error&&ev.error.code;
+    if(['needs_reauth','server_not_connected','blocked_by_policy','approval_required','not_in_manifest','selection_required'].includes(c))formRows=[];
+    $('fStat').textContent=c==='needs_reauth'?'Google Drive needs reconnecting: claude.ai Settings → Connectors.':c==='server_not_connected'?'Google Drive isn\'t connected. Check claude.ai Settings → Connectors.':c==='approval_required'||c==='not_in_manifest'?'This page needs your OK to read the form responses.':c==='tool_error'?'Couldn\'t open the responses Sheet. Check that it still exists in your Drive.':'Couldn\'t reach Google Drive just now. It will try again.';
+    $('fRefresh').classList.remove('hide');render();return}
+  const r=ev.result||{},txt=findCsv(r.payload)||findCsv(r.content)||findCsv(r.structuredContent);
+  const res=txt?parseForm(txt):null;
+  if(!res){$('fStat').textContent='Read the Sheet but couldn\'t find the Name and Portfolio code columns.';return}
+  formRows=res.list;
+  const at=r.cache&&r.cache.storedAt?new Date(r.cache.storedAt):new Date();
+  $('fStat').textContent=`Google Form: ${res.list.length} response${res.list.length===1?'':'s'} · updated ${at.toLocaleTimeString([],{hour:'numeric',minute:'2-digit'})} · refreshes every 30 seconds`;
+  $('fBad').textContent=res.bad.length?`Codes that didn't work (check with these students): ${res.bad.join(', ')}`:'';
+  $('fRefresh').classList.remove('hide');render();
+}
+async function refreshForm(){if(!mcp)return;$('fStat').textContent='Checking for new responses…';try{const r=await mcp.callTool(GD,'download_file_content',{fileId:SHEET,exportMimeType:'text/csv'},{cache:{refresh:true,staleTime:0,gcTime:300000}});onForm({type:'data',result:r})}catch(e){onForm({type:'error',error:e})}}
+$('fRefresh').addEventListener('click',refreshForm);
+try{roster=JSON.parse(localStorage.getItem('smg-roster')||'[]')}catch(e){}
+function saveRoster(){try{localStorage.setItem('smg-roster',JSON.stringify(roster))}catch(e){}if(db&&isT)db.doc('game/roster').set({list:roster,at:Date.now()}).catch(()=>{});render()}
+function addOne(n,c){n=String(n||'').trim().slice(0,40);const pk=parseCode(c);if(!n||!pk)return false;const i=roster.findIndex(r=>r.n.toLowerCase()===n.toLowerCase());const e={n,c:codeOf(pk)};if(i>=0)roster[i]=e;else roster.push(e);return true}
+$('lbAdd').addEventListener('click',()=>{const n=$('lbName').value,c=$('lbCode').value;if(!n.trim()){$('lbMsg').textContent='Type a name.';return}if(!addOne(n,c)){$('lbMsg').textContent='That code doesn\'t work. It should be 3 to 5 different numbers from 1 to 8.';return}$('lbMsg').textContent='Added '+n.trim()+'.';$('lbName').value='';$('lbCode').value='';$('lbName').focus();saveRoster()});
+$('lbCode').addEventListener('keydown',e=>{if(e.key==='Enter')$('lbAdd').click()});
+$('lbPasteBtn').addEventListener('click',()=>{let ok=0,bad=[];for(const line of $('lbPaste').value.split(/\r?\n/)){if(!line.trim())continue;const m=line.match(/^(.*?)[\s,;:|-]*([1-8][1-8\s,-]*)\s*$/);if(m&&addOne(m[1].replace(/[\t,;:|]+$/,''),m[2]))ok++;else bad.push(line.trim())}$('lbMsg').textContent=`Added ${ok} student${ok===1?'':'s'}.`+(bad.length?` Couldn't read: ${bad.slice(0,5).join(' / ')}`:'');if(!bad.length)$('lbPaste').value='';saveRoster()});
+$('lbClear').addEventListener('click',()=>ask('Remove every student from the leaderboard list?',()=>{roster=[];saveRoster()},'Clear list'));
+$('lbBody').addEventListener('click',e=>{const b=e.target.closest('[data-del]');if(!b)return;roster.splice(+b.dataset.del,1);saveRoster()});
+$('lbHide').addEventListener('click',()=>{lbHidden=!lbHidden;render()});
+async function setStep(step,round){if(!db)return;try{await db.doc('game/state').set({step,round:round||(live&&live.round)||String(Date.now()),at:Date.now()})}catch(e){$('tSub').textContent='Could not update the game. Check your connection.'}}
+$('tNext').addEventListener('click',()=>{const st=live?live.step:0;if(st<LAST)setStep(st+1)});
+$('tBack').addEventListener('click',()=>{const st=live?live.step:0;if(st>0)setStep(st-1)});
+$('tNew').addEventListener('click',()=>ask('Start a new class period? The board goes back to Opening Day and the leaderboard starts empty. The leaderboard list is cleared too. Students from the last period keep their own results on their screens.',()=>{roster=[];saveRoster();setStep(0,String(Date.now()))},'Start new period'));
+$('tPlay').addEventListener('change',render);
+
+render();
+(async()=>{
+  try{dl=await claude.use('downloads')}catch(e){}
+  try{user=await claude.use('user')}catch(e){}
+  try{isT=user?!!(await user.canEdit()):false}catch(e){}
+  try{uid=user?await user.id():null}catch(e){}
+  try{db=await claude.use('db')}catch(e){}
+  if(isT){try{mcp=await claude.use('mcp')}catch(e){}
+    if(mcp&&!/^__/.test(SHEET)){mcp.watchTool(GD,'download_file_content',{fileId:SHEET,exportMimeType:'text/csv'},onForm,{refetchInterval:30000,cache:{staleTime:20000,gcTime:300000}})}else $('fStat').textContent=/^__/.test(SHEET)?'No Google Form connected yet. Add students below.':'Form responses can only be read on your signed-in teacher screen.'}
+  if(isT)render();
+  if(!db){render();return}
+  db.doc('game/state').onSnapshot(s=>{
+    if(!s.exists){if(!s.metadata||!s.metadata.fromCache){live=null;render()}return}
+    const d=s.data();live={step:Math.max(0,Math.min(LAST,+d.step||0)),round:String(d.round||'')};
+    if(me.mode==='live'&&me.round&&me.round!==live.round){me={...me,picks:[],locked:false,mode:'',codeStep:1,answers:{},mc:{},mcDone:false,round:''};saveLocal();$('qs').innerHTML=''}
+    render();
+  },()=>{});
+  if(uid&&!me.locked){try{const s=await db.doc('players/'+uid).get();if(s.exists){const d=s.data();if(d.picks&&d.picks.length>=3){me={...me,name:d.name||me.name,picks:[...d.picks],locked:true,mode:'live',round:d.round||'',answers:{...(d.answers||{})}};saveLocal();render()}}}catch(e){}}
+  if(isT)db.doc('game/roster').onSnapshot(s=>{if(s.exists){const l=s.data().list;if(Array.isArray(l)){roster=l.map(r=>({n:String(r.n||'').slice(0,40),c:String(r.c||'')}));try{localStorage.setItem('smg-roster',JSON.stringify(roster))}catch(e){}render()}}},()=>{});
+  if(isT)db.collection('players').onSnapshot(q=>{players=q.docs.map(d=>{const x=d.data();return{name:String(x.name||''),picks:Array.isArray(x.picks)?x.picks.filter(id=>CO.some(c=>c.id===id)).slice(0,5):[],round:String(x.round||'')}});render()},()=>{});
+})();
+}
+</script>
+</body></html>
